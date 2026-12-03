@@ -27,6 +27,7 @@ import {
 
 const ITEM_KEY = "planes_calidad_lista";
 const MAX_FOTO_BYTES = 800_000; // ~800KB
+const MAX_ARCHIVO_CRONOGRAMA_BYTES = 5_000_000; // ~5MB
 
 const inputClass =
   "w-full bg-[#FAFAFA] border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-[#1A1A1A] placeholder-gray-400 focus:outline-none focus:border-[#F5A623] transition-colors";
@@ -51,7 +52,9 @@ export default function PerfilPlanCalidadPage() {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
   const [fotoError, setFotoError] = useState<string | null>(null);
+  const [errorArchivoCronograma, setErrorArchivoCronograma] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const archivoCronogramaRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading) {
@@ -108,6 +111,25 @@ export default function PerfilPlanCalidadPage() {
     const reader = new FileReader();
     reader.onload = () => campo("foto", reader.result as string);
     reader.readAsDataURL(file);
+  }
+
+  function handleArchivoCronograma(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_ARCHIVO_CRONOGRAMA_BYTES) {
+      setErrorArchivoCronograma("El archivo es muy pesado. Usá uno de menos de 5MB.");
+      return;
+    }
+    setErrorArchivoCronograma(null);
+    const reader = new FileReader();
+    reader.onload = () =>
+      setPlan((p) => (p ? { ...p, archivoCronograma: reader.result as string, archivoCronogramaNombre: file.name } : p));
+    reader.readAsDataURL(file);
+  }
+
+  function quitarArchivoCronograma() {
+    setPlan((p) => (p ? { ...p, archivoCronograma: null, archivoCronogramaNombre: "" } : p));
+    if (archivoCronogramaRef.current) archivoCronogramaRef.current.value = "";
   }
 
   function actualizarFase(faseId: string, cambios: Partial<FaseCronograma>) {
@@ -338,7 +360,7 @@ export default function PerfilPlanCalidadPage() {
 
       {tab === "cronograma" && (
         <div className="space-y-5">
-          <div className="grid sm:grid-cols-3 gap-3">
+          <div className="grid sm:grid-cols-4 gap-3">
             <div>
               <label className={labelClass}>Responsable del proyecto</label>
               <input value={plan.responsableProyecto} onChange={(e) => campo("responsableProyecto", e.target.value)} className={inputClass} />
@@ -350,6 +372,36 @@ export default function PerfilPlanCalidadPage() {
             <div>
               <label className={labelClass}>Fecha</label>
               <input type="date" value={plan.fecha} onChange={(e) => campo("fecha", e.target.value)} className={inputClass} />
+            </div>
+            <div>
+              <label className={labelClass}>Cronograma general</label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => archivoCronogramaRef.current?.click()}
+                  className="flex-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1A1A1A] bg-[#FAFAFA] border border-gray-200 rounded-lg px-3 py-2 hover:border-[#14B8A6]/50 transition-colors truncate"
+                  title={plan.archivoCronogramaNombre || "Adjuntar archivo"}
+                >
+                  📎 {plan.archivoCronogramaNombre ? "Cambiar archivo" : "Adjuntar archivo"}
+                </button>
+                {plan.archivoCronograma && (
+                  <button type="button" onClick={quitarArchivoCronograma} className="text-gray-300 hover:text-red-500 flex-shrink-0" title="Quitar archivo">
+                    ✕
+                  </button>
+                )}
+              </div>
+              <input ref={archivoCronogramaRef} type="file" onChange={handleArchivoCronograma} className="hidden" />
+              {plan.archivoCronogramaNombre && (
+                <a
+                  href={plan.archivoCronograma ?? "#"}
+                  download={plan.archivoCronogramaNombre}
+                  className="block text-[11px] mt-1 truncate hover:underline"
+                  style={{ color: "#14B8A6" }}
+                >
+                  {plan.archivoCronogramaNombre}
+                </a>
+              )}
+              {errorArchivoCronograma && <p className="text-[11px] text-red-500 mt-1">{errorArchivoCronograma}</p>}
             </div>
           </div>
 

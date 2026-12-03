@@ -41,6 +41,8 @@ export type PlanCalidad = {
   responsableProyecto: string;
   nombreEmpresa: string;
   fecha: string;
+  archivoCronograma: string | null; // cronograma general adjunto (data URL), ej. Excel o PDF exportado de otra herramienta
+  archivoCronogramaNombre: string;
 
   fases: FaseCronograma[];
 
@@ -121,6 +123,8 @@ export function planCalidadVacio(codigo: string): PlanCalidad {
     responsableProyecto: "",
     nombreEmpresa: "",
     fecha: new Date().toISOString().slice(0, 10),
+    archivoCronograma: null,
+    archivoCronogramaNombre: "",
     fases: [faseVacia(1)],
     estado: "Planificado",
     fechaAlta: new Date().toISOString().slice(0, 10),
@@ -136,6 +140,8 @@ export function parsePlanesCalidad(contenido: string): PlanCalidad[] {
     return parsed.map((p: PlanCalidad) => ({
       ...p,
       foto: p.foto ?? null,
+      archivoCronograma: p.archivoCronograma ?? null,
+      archivoCronogramaNombre: p.archivoCronogramaNombre ?? "",
       fases: Array.isArray(p.fases)
         ? p.fases.map((f) => ({
             ...f,
