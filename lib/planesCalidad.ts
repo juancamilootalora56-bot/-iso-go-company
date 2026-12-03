@@ -157,6 +157,18 @@ export function parsePlanesCalidad(contenido: string): PlanCalidad[] {
   }
 }
 
+// Duración automática de una actividad: la diferencia en días entre su
+// fecha de inicio y su fecha de entrega. Si falta alguna de las dos fechas
+// devuelve texto vacío (no hay nada que calcular todavía).
+export function calcularDuracion(fechaInicio: string, fechaEntrega: string): string {
+  if (!fechaInicio || !fechaEntrega) return "";
+  const inicio = new Date(fechaInicio + "T00:00:00");
+  const entrega = new Date(fechaEntrega + "T00:00:00");
+  const dias = Math.round((entrega.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
+  if (Number.isNaN(dias) || dias < 0) return "";
+  return `${dias} día${dias === 1 ? "" : "s"}`;
+}
+
 export function cumplimientoFase(fase: FaseCronograma): number | null {
   if (fase.actividades.length === 0) return null;
   const total = fase.actividades.reduce((acc, a) => acc + (a.porcentajeCompletado || 0), 0);

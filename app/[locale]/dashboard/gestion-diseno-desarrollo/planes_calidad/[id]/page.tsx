@@ -19,6 +19,7 @@ import {
   actividadFaseVacia,
   faseVacia,
   colorEstadoPlanCalidad,
+  calcularDuracion,
   ESTADOS_PLAN_CALIDAD,
   type PlanCalidad,
   type FaseCronograma,
@@ -148,12 +149,7 @@ export default function PerfilPlanCalidadPage() {
     actualizarFase(fase.id, { actividades: [...fase.actividades, actividadFaseVacia(fase.actividades.length + 1)] });
   }
 
-  function actualizarActividad(
-    fase: FaseCronograma,
-    actividadId: string,
-    key: string,
-    value: string | number | FotoBitacora[]
-  ) {
+  function actualizarActividad(fase: FaseCronograma, actividadId: string, key: string, value: string | number | FotoBitacora[]) {
     actualizarFase(fase.id, {
       actividades: fase.actividades.map((a) => (a.id === actividadId ? { ...a, [key]: value } : a)),
     });
@@ -446,13 +442,30 @@ export default function PerfilPlanCalidadPage() {
                             <input value={a.responsable} onChange={(e) => actualizarActividad(fase, a.id, "responsable", e.target.value)} className={cellInput} />
                           </td>
                           <td className="border-b border-r border-gray-100">
-                            <input type="date" value={a.fechaInicio} onChange={(e) => actualizarActividad(fase, a.id, "fechaInicio", e.target.value)} className={cellInput} />
+                            <input
+                              type="date"
+                              value={a.fechaInicio}
+                              onChange={(e) => actualizarActividad(fase, a.id, "fechaInicio", e.target.value)}
+                              className={cellInput}
+                            />
                           </td>
                           <td className="border-b border-r border-gray-100">
-                            <input type="date" value={a.fechaEntrega} onChange={(e) => actualizarActividad(fase, a.id, "fechaEntrega", e.target.value)} className={cellInput} />
+                            <input
+                              type="date"
+                              value={a.fechaEntrega}
+                              onChange={(e) => actualizarActividad(fase, a.id, "fechaEntrega", e.target.value)}
+                              className={cellInput}
+                            />
                           </td>
                           <td className="border-b border-r border-gray-100">
-                            <input value={a.duracion} onChange={(e) => actualizarActividad(fase, a.id, "duracion", e.target.value)} placeholder="Ej: 5 días" className={cellInput} />
+                            <input
+                              value={calcularDuracion(a.fechaInicio, a.fechaEntrega)}
+                              readOnly
+                              disabled
+                              placeholder="Completá las fechas"
+                              title="Se calcula sola a partir de las fechas"
+                              className={cellInput + " bg-gray-50 text-gray-500 cursor-not-allowed"}
+                            />
                           </td>
                           <td className="border-b border-r border-gray-100">
                             <input

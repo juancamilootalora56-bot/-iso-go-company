@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDashboardUser } from "./DashboardUserContext";
 import { temaPanelDe } from "@/lib/temaPanel";
-import { cumplimientoFase, fotoBitacoraVacia, type FaseCronograma, type FotoBitacora } from "@/lib/planesCalidad";
+import { cumplimientoFase, fotoBitacoraVacia, calcularDuracion, type FaseCronograma, type FotoBitacora } from "@/lib/planesCalidad";
 import {
   Camera,
   ChevronLeft,
@@ -311,7 +311,9 @@ export default function BitacoraObraTab({
                   {actividad.fechaInicio && (
                     <p className="flex items-center gap-1.5">
                       <Calendar size={13} /> {actividad.fechaInicio} → {actividad.fechaEntrega || "?"}
-                      {actividad.duracion && <span className="text-gray-300">· {actividad.duracion}</span>}
+                      {calcularDuracion(actividad.fechaInicio, actividad.fechaEntrega) && (
+                        <span className="text-gray-300">· {calcularDuracion(actividad.fechaInicio, actividad.fechaEntrega)}</span>
+                      )}
                     </p>
                   )}
                 </div>
