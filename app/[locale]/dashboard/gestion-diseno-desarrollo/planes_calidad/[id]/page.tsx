@@ -171,6 +171,21 @@ export default function PerfilPlanCalidadPage() {
     await save(ITEM_KEY, JSON.stringify(actualizados));
   }
 
+  // Guarda al toque, no espera al botón "Guardar" general de la página:
+  // compartir o quitar acceso es una acción de un solo clic en su propio
+  // selector, y antes se perdía si el usuario no bajaba a tocar Guardar.
+  async function cambiarColaboradoresConAcceso(ids: string[]) {
+    if (!plan) return;
+    const nuevoPlan: PlanCalidad = { ...plan, colaboradoresConAcceso: ids };
+    setPlan(nuevoPlan);
+    const planes = parsePlanesCalidad(docs[ITEM_KEY] ?? "");
+    const actualizados = [...planes.filter((p) => p.id !== nuevoPlan.id), nuevoPlan];
+    await save(ITEM_KEY, JSON.stringify(actualizados));
+    if (user?.id) {
+      await otorgarAccesoPorRegistro(createClient() as never, user.id, ids, "diseno_desarrollo", "planes_calidad");
+    }
+  }
+
   function eliminarActividad(fase: FaseCronograma, actividadId: string) {
     actualizarFase(fase.id, { actividades: fase.actividades.filter((a) => a.id !== actividadId) });
   }
@@ -208,7 +223,7 @@ export default function PerfilPlanCalidadPage() {
             <SelectorAccesoColaboradores
               ownerId={user?.id ?? null}
               value={plan.colaboradoresConAcceso ?? []}
-              onChange={(ids) => campo("colaboradoresConAcceso", ids)}
+              onChange={cambiarColaboradoresConAcceso}
             />
           )}
           {!colaborador && (
